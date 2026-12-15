@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cotizador | VixLink Soluciones</title>
+  <style>
+    :root {
+      --primary: #0f294a;
+      --accent: #0077cc;
+      --light-bg: #f4f6f9;
+      --border: #d0d7de;
+      --text: #1f2328;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--light-bg);
+      color: var(--text);
+      padding: 16px;
+    }
+
+    /* PANEL DE CONTROL (SOLO PANTALLA, NO SE IMPRIME) */
+    .editor-panel {
+      max-width: 900px;
+      margin: 0 auto 24px auto;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      border-top: 5px solid var(--accent);
+    }
+
+    .editor-panel h2 {
+      margin-top: 0;
+      color: var(--primary);
+      font-size: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #444;
+    }
+
+    .form-group input, .form-group select {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
+
+    .items-editor {
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .quick-add-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .btn-preset {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: var(--primary);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-preset:hover {
+      background: #e2e8f0;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 115px 100px 38px;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .item-row input {
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 0.86rem;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+
+    .btn-add {
+      background: #e1ecf4;
+      color: var(--accent);
+    }
+
+    .btn-add:hover {
+      background: #d0e3f1;
+    }
+
+    .btn-del {
+      background: #ffe3e3;
+      color: #c92a2a;
+      padding: 8px;
+    }
+
+    .btn-print {
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.95rem;
+      padding: 11px 20px;
+    }
+
+    .btn-print:hover {
+      background: #1a3f6e;
+    }
+
+    .btn-secondary {
+      background: #eef2f6;
+      color: #334155;
+      font-size: 0.85rem;
+      padding: 9px 14px;
+    }
+
+    .actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* HISTORIAL LOCAL (SOLO PANTALLA) */
+    .history-box {
+      max-width: 900px;
+      margin: 24px auto 0 auto;
+      background: #ffffff;
+      padding: 18px 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      border-top: 4px solid #475569;
+    }
+
+    .history-box h3 {
+      margin: 0 0 10px 0;
+      font-size: 1.05rem;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .history-table th, .history-table td {
+      padding: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    .history-table th {
+      background: #f8fafc;
+      color: var(--primary);
+    }
+
+    /* HOJA DE COTIZACIÓN (ESTILO PROFESIONAL A4) */
+    .quote-sheet {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 32px 38px;
+      border-radius: 4px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .header-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 15px;
+      margin-bottom: 15px;
+      gap: 16px;
+    }
+
+    .branding-container {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-logo-img {
+      height: 85px;
+      width: 85px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .company-info h1 {
+      margin: 0;
+      color: var(--primary);
+      font-size: 1.55rem;
+      letter-spacing: 0.5px;
+    }
+
+    .company-info .tagline {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+    }
+
+    .company-info p {
+      margin: 2px 0;
+      font-size: 0.78rem;
+      color: #333;
+    }
+
+    .quote-badge {
+      border: 2px solid var(--primary);
+      border-radius: 6px;
+      padding: 10px 18px;
+      text-align: center;
+      min-width: 205px;
+    }
+
+    .quote-badge .ruc {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #333;
+    }
+
+    .quote-badge .title {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      padding: 4px 0;
+      margin: 6px -18px;
+      font-size: 1rem;
+      letter-spacing: 1px;
+    }
+
+    .quote-badge .number {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    .client-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 15px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 12px 15px;
+      margin-bottom: 15px;
+      font-size: 0.82rem;
+    }
+
+    .client-grid div p {
+      margin: 4px 0;
+    }
+
+    .client-grid strong {
+      display: inline-block;
+      width: 110px;
+      color: var(--primary);
+    }
+
+    table.items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 15px;
+      font-size: 0.82rem;
+    }
+
+    table.items-table th {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 8px;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    table.items-table th.center, table.items-table td.center {
+      text-align: center;
+    }
+
+    table.items-table th.right, table.items-table td.right {
+      text-align: right;
+    }
+
+    table.items-table td {
+      padding: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    .totals-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      margin-top: 10px;
+    }
+
+    .payment-box {
+      flex: 1;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 0.78rem;
+      background: #f8fafc;
+    }
+
+    .payment-box h4 {
+      margin: 0 0 6px 0;
+      color: var(--primary);
+      font-size: 0.85rem;
+    }
+
+    .payment-box p {
+      margin: 3px 0;
+    }
+
+    .totals-box {
+      width: 260px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      overflow: hidden;
+      font-size: 0.85rem;
+    }
+
+    .totals-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .totals-row.grand-total {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border-bottom: none;
+    }
+
+    .terms-box {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.72rem;
+      color: #475569;
+      line-height: 1.45;
+    }
+
+    .terms-box h4 {
+      margin: 0 0 5px 0;
+      color: var(--primary);
+      font-size: 0.78rem;
+    }
+
+    .terms-box ul {
+      margin: 0;
+      padding-left: 16px;
+    }
+
+    .footer-sign {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #64748b;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .header-box, .client-grid, .totals-section {
+        grid-template-columns: 1fr;
+        flex-direction: column;
+      }
+      .branding-container {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .quote-sheet {
+        padding: 20px 16px;
+      }
+      .item-row {
+        grid-template-columns: 56px 1fr 82px 34px;
+      }
+      .item-row input[placeholder="Marca"] {
+        grid-column: span 2;
+      }
+      .totals-box {
+        width: 100%;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .editor-panel, .history-box {
+        display: none !important;
+      }
+      .quote-sheet {
+        box-shadow: none;
+        padding: 12px 16px;
+        max-width: 100%;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANEL DE EDICIÓN -->
+  <div class="editor-panel">
+    <h2>
+      <span>⚙️ Cotizador VixLink Soluciones</span>
+      <button type="button" class="btn btn-print" onclick="imprimirYGuardar()">🖨️ Imprimir / Guardar PDF</button>
+    </h2>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>N° Cotización (Correlativo)</label>
+        <input type="text" id="in-num" oninput="actualizarVista()" />
+      </div>
+      <div class="form-group">
+        <label>Fecha de Emisión</label>
+        <input type="date" id="in-fecha" oninput="actualizarVista()" />
+      </div>
+      <div class="form-group">
+        <label>Validez de Oferta</label>
+        <input type="text" id="in-validez" value="3 días calendario" oninput="actualizarVista()" />
+      </div>
+      <div class="form-group">
+        <label>Condición de Pago</label>
+        <select id="in-pago" onchange="actualizarVista()">
+          <option value="Contado (Yape / Plin / Transferencia)">Contado (Yape / Plin / Transferencia)</option>
+          <option value="50% Adelanto / 50% Contra Entrega">50% Adelanto / 50% Contra Entrega</option>
+          <option value="Tarjeta de Crédito / Débito (+4%)">Tarjeta de Crédito / Débito (+4%)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Cliente / Razón Social</label>
+        <input type="text" id="in-cliente" placeholder="Ej. Juan Pérez / Bodega San Martín" oninput="actualizarVista()" />
+      </div>
+      <div class="form-group">
+        <label>DNI / RUC</label>
+        <input type="text" id="in-doc" placeholder="Ej. 46168725" oninput="actualizarVista()" />
+      </div>
+      <div class="form-group">
+        <label>Celular Cliente</label>
+        <input type="text" id="in-cel-cliente" placeholder="Ej. 999 888 777" oninput="actualizarVista()" />
+      </div>
+      <div class="form-group">
+        <label>Dirección / Distrito</label>
+        <input type="text" id="in-dir-cliente" placeholder="Ej. Los Olivos, Lima" oninput="actualizarVista()" />
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Modalidad de Impuesto (IGV)</label>
+        <select id="in-igv-mode" onchange="actualizarVista()">
+          <option value="sin_factura">Precio Directo / Boleta (Sin recargo +19%)</option>
+          <option value="con_factura">Con Factura Electrónica (+19% IGV)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Tiempo de Entrega / Instalación</label>
+        <input type="text" id="in-entrega" value="Inmediata / Previa coordinación" oninput="actualizarVista()" />
+      </div>
+      <div class="form-group">
+        <label>RUC Emisor (Opcional)</label>
+        <input type="text" id="in-ruc-emisor" placeholder="Dejar vacío si aún no aplica" oninput="actualizarVista()" />
+      </div>
+      <div class="form-group">
+        <label>N° Yape / Plin / Cuenta</label>
+        <input type="text" id="in-cuenta" value="Yape / Plin: 989 511 736 (Miguel Menacho)" oninput="actualizarVista()" />
+      </div>
+    </div>
+
+    <div class="items-editor">
+      <label style="font-weight:700; font-size:0.9rem; color:var(--primary);">Agregar rápido desde catálogo VixLink:</label>
+      <div class="quick-add-bar" style="margin-top:6px;">
+        <button type="button" class="btn-preset" onclick="agregarPreset('Cámara Wi-Fi Interior EZVIZ H6c Pro (2MP) Rotatoria 360°', 'EZVIZ', 125)">+ H6c Pro (S/ 125)</button>
+        <button type="button" class="btn-preset" onclick="agregarPreset('Cámara Wi-Fi Exterior EZVIZ H3c (2K) Detección IA', 'EZVIZ', 180)">+ H3c 2K (S/ 180)</button>
+        <button type="button" class="btn-preset" onclick="agregarPreset('Cámara Wi-Fi Exterior EZVIZ H3 3K (5MP) Metálica, Visión a Color y Sirena', 'EZVIZ', 275)">+ H3 5MP (S/ 275)</button>
+        <button type="button" class="btn-preset" onclick="agregarPreset('Memoria MicroSD 64GB Alta Resistencia para Videovigilancia', 'WD / HIKSEMI', 70)">+ MicroSD 64GB (S/ 70)</button>
+        <button type="button" class="btn-preset" onclick="agregarPreset('Servicio de Instalación y Configuración en Celular', 'VIXLINK', 90)">+ Instalación (S/ 90)</button>
+      </div>
+
+      <div id="items-container" style="margin-top:8px;"></div>
+      <div class="actions-bar">
+        <button type="button" class="btn btn-add" onclick="agregarFila()">+ Fila en blanco</button>
+        <button type="button" class="btn btn-print" onclick="imprimirYGuardar()">🖨️ Imprimir / Guardar PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOJA IMPRIMIBLE -->
+  <div class="quote-sheet">
+    <div class="header-box">
+      <div class="branding-container">
+        <img class="brand-logo-img" src="data:image/jpeg;base64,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" alt="Logo VixLink Soluciones" />
+        <div class="company-info">
+          <h1>VIXLINK SOLUCIONES</h1>
+          <div class="tagline">TECNOLOGÍA QUE TE DA TRANQUILIDAD</div>
+          <p><strong>Seguridad Electrónica • Cámaras CCTV • Redes</strong></p>
+          <p><strong>Modalidad:</strong> Tienda Virtual & Servicio Técnico a Domicilio</p>
+          <p><strong>Zona de Atención:</strong> Los Olivos, Lima Norte y todo Lima Metropolitana</p>
+          <p><strong>WhatsApp / Ventas:</strong> 989 511 736 | <strong>Redes:</strong> @vixlinksoluciones</p>
+        </div>
+      </div>
+      <div class="quote-badge">
+        <div class="ruc" id="out-ruc-emisor">VIXLINK SOLUCIONES</div>
+        <div class="title">COTIZACIÓN</div>
+        <div class="number" id="out-num">COT-000105</div>
+      </div>
+    </div>
+
+    <div class="client-grid">
+      <div>
+        <p><strong>SEÑOR(ES):</strong> <span id="out-cliente">Cliente General</span></p>
+        <p><strong>DNI / RUC:</strong> <span id="out-doc">-</span></p>
+        <p><strong>DIRECCIÓN:</strong> <span id="out-dir-cliente">Lima Metropolitana</span></p>
+      </div>
+      <div>
+        <p><strong>FECHA EMISIÓN:</strong> <span id="out-fecha"></span></p>
+        <p><strong>CELULAR:</strong> <span id="out-cel-cliente">-</span></p>
+        <p><strong>COND. PAGO:</strong> <span id="out-pago">Contado</span></p>
+        <p><strong>VALIDEZ:</strong> <span id="out-validez">3 días calendario</span></p>
+      </div>
+    </div>
+
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th class="center" style="width:45px;">N°</th>
+          <th class="center" style="width:60px;">CANT.</th>
+          <th>DESCRIPCIÓN DEL EQUIPO / SERVICIO</th>
+          <th style="width:110px;">MARCA</th>
+          <th class="right" style="width:105px;">P. UNIT.</th>
+          <th class="right" style="width:105px;">TOTAL</th>
+        </tr>
+      </thead>
+      <tbody id="out-tbody"></tbody>
+    </table>
+
+    <div class="totals-section">
+      <div class="payment-box">
+        <h4>INFORMACIÓN DE PAGO Y ENTREGA</h4>
+        <p><strong>Medios de Pago:</strong> <span id="out-cuenta">Yape / Plin: 989 511 736 (Miguel Menacho)</span></p>
+        <p><strong>Tiempo de Entrega:</strong> <span id="out-entrega">Inmediata / Previa coordinación</span></p>
+        <p><strong>Asesor Comercial:</strong> Miguel Menacho — Soporte Técnico Especializado</p>
+      </div>
+
+      <div class="totals-box">
+        <div class="totals-row">
+          <span>SUBTOTAL:</span>
+          <span id="out-subtotal">S/ 0.00</span>
+        </div>
+        <div class="totals-row" id="row-igv" style="display:none;">
+          <span>IGV / Facturación (19%):</span>
+          <span id="out-igv">S/ 0.00</span>
+        </div>
+        <div class="totals-row grand-total">
+          <span>TOTAL A PAGAR:</span>
+          <span id="out-total">S/ 0.00</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="terms-box">
+      <h4>TÉRMINOS Y CONDICIONES GENERALES:</h4>
+      <ul>
+        <li><strong>Garantía:</strong> Todos los equipos nuevos cuentan con 12 meses de garantía real contra defectos de fábrica. No cubre daños por sobrecarga eléctrica, manipulación indebida o humedad por mala instalación ajena.</li>
+        <li><strong>Asesoría:</strong> La compra de equipos sueltos incluye asesoría remota gratuita para la vinculación con la aplicación móvil (EZVIZ / Hik-Connect).</li>
+        <li><strong>Instalaciones:</strong> Los servicios instalados incluyen configuración en celular y pruebas de funcionamiento en sitio.</li>
+      </ul>
+    </div>
+
+    <div class="footer-sign">
+      VixLink Soluciones — Seguridad y Conectividad para tu Hogar y Negocio | WhatsApp: 989 511 736
+    </div>
+  </div>
+
+  <!-- HISTORIAL LOCAL -->
+  <div class="history-box">
+    <h3>
+      <span>📋 Historial Local en este Dispositivo</span>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-secondary" onclick="exportarCSV()">Descargar Excel (CSV)</button>
+        <button type="button" class="btn btn-secondary" onclick="ajustarCorrelativoManual()">Ajustar N°</button>
+      </div>
+    </h3>
+    <div style="overflow-x:auto;">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>N°</th>
+            <th>Fecha</th>
+            <th>Cliente</th>
+            <th>Total</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="history-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_SEQ_KEY = 'vixlink_cot_seq_v1';
+    const STORAGE_HIST_KEY = 'vixlink_cot_hist_v1';
+
+    document.getElementById('in-fecha').valueAsDate = new Date();
+
+    function formatearCodigo(num) {
+      return 'COT-' + String(num).padStart(6, '0');
+    }
+
+    function obtenerSiguienteNumero() {
+      const guardado = parseInt(localStorage.getItem(STORAGE_SEQ_KEY) || '105', 10);
+      return isNaN(guardado) ? 105 : guardado;
+    }
+
+    function guardarSiguienteNumero(num) {
+      localStorage.setItem(STORAGE_SEQ_KEY, String(num));
+    }
+
+    function ajustarCorrelativoManual() {
+      const actual = obtenerSiguienteNumero();
+      const nuevo = prompt('Ingresa el próximo número correlativo (solo número, ej. 106):', actual);
+      if (nuevo !== null) {
+        const parsed = parseInt(nuevo, 10);
+        if (!isNaN(parsed) && parsed > 0) {
+          guardarSiguienteNumero(parsed);
+          document.getElementById('in-num').value = formatearCodigo(parsed);
+          actualizarVista();
+        }
+      }
+    }
+
+    let items = [
+      { cant: 1, desc: 'Cámara Wi-Fi Exterior EZVIZ H3 3K (5MP) Metálica, Visión Nocturna a Color, IA y Sirena (Garantía 12 meses)', marca: 'EZVIZ', precio: 275.00 },
+      { cant: 1, desc: 'Memoria MicroSD 64GB Alta Resistencia para Videovigilancia 24/7', marca: 'WD / HIKSEMI', precio: 70.00 }
+    ];
+
+    function renderEditor() {
+      const container = document.getElementById('items-container');
+      container.innerHTML = '';
+      items.forEach((item, index) => {
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        row.innerHTML = `
+          <input type="number" min="1" value="${item.cant}" onchange="editarItem(${index}, 'cant', this.value)" title="Cantidad" />
+          <input type="text" value="${item.desc}" oninput="editarItem(${index}, 'desc', this.value)" placeholder="Descripción del producto o servicio" />
+          <input type="text" value="${item.marca}" oninput="editarItem(${index}, 'marca', this.value)" placeholder="Marca" />
+          <input type="number" step="0.01" value="${item.precio}" oninput="editarItem(${index}, 'precio', this.value)" placeholder="Precio S/" />
+          <button type="button" class="btn btn-del" onclick="eliminarFila(${index})" title="Eliminar">✕</button>
+        `;
+        container.appendChild(row);
+      });
+      actualizarVista();
+    }
+
+    function agregarPreset(desc, marca, precio) {
+      items.push({ cant: 1, desc, marca, precio });
+      renderEditor();
+    }
+
+    function editarItem(index, campo, valor) {
+      if (campo === 'cant' || campo === 'precio') {
+        items[index][campo] = parseFloat(valor) || 0;
+      } else {
+        items[index][campo] = valor;
+      }
+      actualizarVista();
+    }
+
+    function agregarFila() {
+      items.push({ cant: 1, desc: 'Servicio de Instalación y Configuración Técnica', marca: 'VIXLINK', precio: 90.00 });
+      renderEditor();
+    }
+
+    function eliminarFila(index) {
+      items.splice(index, 1);
+      renderEditor();
+    }
+
+    function calcularTotales() {
+      let subtotal = 0;
+      items.forEach(item => {
+        subtotal += (item.cant || 0) * (item.precio || 0);
+      });
+      const igvMode = document.getElementById('in-igv-mode').value;
+      const igv = igvMode === 'con_factura' ? subtotal * 0.19 : 0;
+      const totalFinal = subtotal + igv;
+      return { subtotal, igv, totalFinal, igvMode };
+    }
+
+    function actualizarVista() {
+      document.getElementById('out-num').textContent = document.getElementById('in-num').value || 'COT-000105';
+      document.getElementById('out-fecha').textContent = document.getElementById('in-fecha').value;
+      document.getElementById('out-validez').textContent = document.getElementById('in-validez').value;
+      document.getElementById('out-pago').textContent = document.getElementById('in-pago').value;
+      document.getElementById('out-cliente').textContent = document.getElementById('in-cliente').value || 'Cliente General';
+      document.getElementById('out-doc').textContent = document.getElementById('in-doc').value || '-';
+      document.getElementById('out-cel-cliente').textContent = document.getElementById('in-cel-cliente').value || '-';
+      document.getElementById('out-dir-cliente').textContent = document.getElementById('in-dir-cliente').value || 'Lima Metropolitana';
+      document.getElementById('out-entrega').textContent = document.getElementById('in-entrega').value;
+      document.getElementById('out-cuenta').textContent = document.getElementById('in-cuenta').value;
+
+      const rucEmisor = document.getElementById('in-ruc-emisor').value.trim();
+      document.getElementById('out-ruc-emisor').textContent = rucEmisor ? 'RUC: ' + rucEmisor : 'VIXLINK SOLUCIONES';
+
+      const tbody = document.getElementById('out-tbody');
+      tbody.innerHTML = '';
+
+      items.forEach((item, i) => {
+        const totalLinea = (item.cant || 0) * (item.precio || 0);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="center">${i + 1}</td>
+          <td class="center">${item.cant}</td>
+          <td>${item.desc}</td>
+          <td>${item.marca}</td>
+          <td class="right">S/ ${(item.precio || 0).toFixed(2)}</td>
+          <td class="right">S/ ${totalLinea.toFixed(2)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const { subtotal, igv, totalFinal, igvMode } = calcularTotales();
+      document.getElementById('row-igv').style.display = igvMode === 'con_factura' ? 'flex' : 'none';
+      document.getElementById('out-subtotal').textContent = 'S/ ' + subtotal.toFixed(2);
+      document.getElementById('out-igv').textContent = 'S/ ' + igv.toFixed(2);
+      document.getElementById('out-total').textContent = 'S/ ' + totalFinal.toFixed(2);
+    }
+
+    function obtenerHistorial() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_HIST_KEY) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function guardarEnHistorial() {
+      const { totalFinal } = calcularTotales();
+      const registro = {
+        num: document.getElementById('in-num').value || 'COT-000105',
+        fecha: document.getElementById('in-fecha').value || '',
+        cliente: document.getElementById('in-cliente').value || 'Cliente General',
+        doc: document.getElementById('in-doc').value || '',
+        cel: document.getElementById('in-cel-cliente').value || '',
+        dir: document.getElementById('in-dir-cliente').value || '',
+        total: totalFinal.toFixed(2),
+        items: JSON.parse(JSON.stringify(items))
+      };
+
+      const hist = obtenerHistorial();
+      const idxExistente = hist.findIndex(h => h.num === registro.num);
+      if (idxExistente >= 0) {
+        hist[idxExistente] = registro;
+      } else {
+        hist.unshift(registro);
+      }
+      localStorage.setItem(STORAGE_HIST_KEY, JSON.stringify(hist.slice(0, 100)));
+      renderHistorial();
+    }
+
+    function cargarDesdeHistorial(index) {
+      const hist = obtenerHistorial();
+      const reg = hist[index];
+      if (!reg) return;
+      document.getElementById('in-num').value = reg.num;
+      if (reg.fecha) document.getElementById('in-fecha').value = reg.fecha;
+      document.getElementById('in-cliente').value = reg.cliente === 'Cliente General' ? '' : reg.cliente;
+      document.getElementById('in-doc').value = reg.doc || '';
+      document.getElementById('in-cel-cliente').value = reg.cel || '';
+      document.getElementById('in-dir-cliente').value = reg.dir || '';
+      if (Array.isArray(reg.items) && reg.items.length > 0) {
+        items = reg.items;
+        renderEditor();
+      } else {
+        actualizarVista();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderHistorial() {
+      const tbody = document.getElementById('history-tbody');
+      const hist = obtenerHistorial();
+      if (hist.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:#64748b;">Aún no hay cotizaciones guardadas en este navegador.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = hist.slice(0, 15).map((h, idx) => `
+        <tr>
+          <td><strong>${h.num}</strong></td>
+          <td>${h.fecha}</td>
+          <td>${h.cliente}</td>
+          <td>S/ ${h.total}</td>
+          <td><button type="button" class="btn-preset" onclick="cargarDesdeHistorial(${idx})">Cargar</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function exportarCSV() {
+      const hist = obtenerHistorial();
+      if (hist.length === 0) return;
+      const filas = [['Numero', 'Fecha', 'Cliente', 'DNI_RUC', 'Celular', 'Distrito', 'Total_PEN']];
+      hist.forEach(h => {
+        filas.push([h.num, h.fecha, h.cliente, h.doc, h.cel, h.dir, h.total]);
+      });
+      const csv = filas.map(r => r.map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'reporte_cotizaciones_vixlink.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function imprimirYGuardar() {
+      guardarEnHistorial();
+      window.print();
+      const actual = obtenerSiguienteNumero();
+      const siguiente = actual + 1;
+      guardarSiguienteNumero(siguiente);
+      document.getElementById('in-num').value = formatearCodigo(siguiente);
+      actualizarVista();
+    }
+
+    document.getElementById('in-num').value = formatearCodigo(obtenerSiguienteNumero());
+    renderEditor();
+    renderHistorial();
+  </script>
+</body>
+</html>
